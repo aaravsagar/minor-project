@@ -13,6 +13,36 @@ import { isAdminEmail } from '../firebase/adminConfig';
 
 const AuthContext = createContext(null);
 
+export const DEMO_ACCOUNTS = {
+  admin: {
+    role: 'admin',
+    username: 'admin',
+    email: 'admin@needconnect.demo',
+    password: 'password123',
+    name: 'Platform Administrator',
+    label: 'Admin',
+    description: 'Platform moderation & analytics'
+  },
+  seller: {
+    role: 'seller',
+    username: 'seller',
+    email: 'seller@needconnect.demo',
+    password: 'password123',
+    name: 'Patel Electronics',
+    label: 'Seller',
+    description: 'Browse needs & submit offers'
+  },
+  buyer: {
+    role: 'buyer',
+    username: 'buyer',
+    email: 'buyer@needconnect.demo',
+    password: 'password123',
+    name: 'Rohit Sharma',
+    label: 'Buyer',
+    description: 'Post needs & compare pitches'
+  }
+};
+
 
 
 export const AuthProvider = ({ children }) => {
@@ -77,9 +107,7 @@ export const AuthProvider = ({ children }) => {
    */
   const normalizeEmail = (input) => {
     const raw = (input || '').trim().toLowerCase();
-    if (raw === 'admin') return 'admin@needconnect.demo';
-    if (raw === 'seller') return 'seller@needconnect.demo';
-    if (raw === 'buyer') return 'buyer@needconnect.demo';
+    if (DEMO_ACCOUNTS[raw]) return DEMO_ACCOUNTS[raw].email;
     return raw;
   };
 
@@ -125,22 +153,23 @@ export const AuthProvider = ({ children }) => {
         userCredential = await signInWithEmailAndPassword(auth, email, password);
       } catch (loginErr) {
         // Automatically initialize default demo accounts on first attempt
+        const demoAccount = Object.values(DEMO_ACCOUNTS).find((acc) => acc.email === email);
         if (
-          (email === 'admin@needconnect.demo' || email === 'seller@needconnect.demo' || email === 'buyer@needconnect.demo') &&
+          demoAccount &&
           (loginErr.code === 'auth/user-not-found' || loginErr.code === 'auth/invalid-credential')
         ) {
           try {
             userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            const defaultRole = email === 'admin@needconnect.demo' ? 'admin' : (email === 'seller@needconnect.demo' ? 'seller' : 'buyer');
-            const defaultName = email === 'admin@needconnect.demo' ? 'Platform Administrator' : (email === 'seller@needconnect.demo' ? 'Patel Electronics' : 'Rohit Sharma');
-            const profile = await userService.syncAuthUser(userCredential.user, defaultRole, { name: defaultName });
+            const profile = await userService.syncAuthUser(userCredential.user, demoAccount.role, {
+              name: demoAccount.name
+            });
 
             setCurrentUser(userCredential.user);
             setUserProfile(profile);
             sessionStorage.setItem('needconnect_session_user', JSON.stringify({
               uid: userCredential.user.uid,
               email: userCredential.user.email,
-              displayName: defaultName
+              displayName: demoAccount.name
             }));
             sessionStorage.setItem('needconnect_session_profile', JSON.stringify(profile));
             return { user: userCredential.user, profile };

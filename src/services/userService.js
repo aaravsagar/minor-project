@@ -40,12 +40,19 @@ export const userService = {
 
     if (existingDoc.exists()) {
       const data = existingDoc.data();
+      const updates = {};
       if (isAdmin && data.role !== 'admin') {
-        await updateDoc(userRef, {
-          role: 'admin',
-          updatedAt: serverTimestamp()
-        });
-        return { ...data, uid: user.uid, role: 'admin' };
+        updates.role = 'admin';
+      } else if (!data.role && defaultRole) {
+        updates.role = defaultRole;
+      }
+      if (!data.name && extraProfile.name) {
+        updates.name = extraProfile.name;
+      }
+      if (Object.keys(updates).length > 0) {
+        updates.updatedAt = serverTimestamp();
+        await updateDoc(userRef, updates);
+        return { ...data, uid: user.uid, ...updates };
       }
       return { uid: user.uid, ...data };
     }

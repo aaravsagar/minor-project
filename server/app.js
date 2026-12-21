@@ -7,13 +7,24 @@ import requirementRoutes from './routes/requirementRoutes.js';
 
 export const app = express();
 
+// Trust Render's reverse proxy for accurate protocol/IP handling
+app.set('trust proxy', 1);
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const distPath = path.resolve(__dirname, '../dist');
 
-// Explicit CORS configuration for Vercel frontend ↔ Render backend communication
+const extraCorsOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+// Explicit CORS configuration for Vercel/Render frontend ↔ Render backend communication
 const ALLOWED_ORIGINS = [
-  'https://minor-project-rf8c.onrender.com',  // Render self
+  'https://minor-project-rf8c.onrender.com',  // Default Render deployment
+  ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL] : []),
+  ...extraCorsOrigins,
+  /^https:\/\/.*\.onrender\.com$/,            // Any Render deployment
   /^https:\/\/.*\.vercel\.app$/,              // Any Vercel deployment (preview + production)
   /^http:\/\/localhost:\d+$/,                 // Local dev (any port)
   /^http:\/\/127\.0\.0\.1:\d+$/              // Local dev
@@ -59,6 +70,15 @@ if (fs.existsSync(distPath)) {
       return res.sendFile(path.join(distPath, 'index.html'));
     }
     next();
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.json({
+      success: true,
+      service: 'need-connect-api',
+      status: 'running',
+      health: '/api/health'
+    });
   });
 }
 

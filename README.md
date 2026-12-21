@@ -27,9 +27,9 @@ The platform supports **Google OAuth** and **Email / Password** authentication b
 
 | Role | Username / Email | Password | Access URL |
 |---|---|---|---|
-| **Seller** | `seller` *(or `seller@needconnect.demo`)* | `password123` | [`/seller`](http://localhost:5173/seller) |
 | **Admin** | `admin` *(or `admin@needconnect.demo`)* | `password123` | [`/admin`](http://localhost:5173/admin) |
-| **Buyer** | Any registered email or Google login | User-defined | [`/buyer`](http://localhost:5173/buyer) |
+| **Seller** | `seller` *(or `seller@needconnect.demo`)* | `password123` | [`/seller`](http://localhost:5173/seller) |
+| **Buyer** | `buyer` *(or `buyer@needconnect.demo`)* | `password123` | [`/buyer`](http://localhost:5173/buyer) |
 
 ---
 

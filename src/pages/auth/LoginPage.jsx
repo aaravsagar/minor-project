@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, DEMO_ACCOUNTS } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/FormControls';
 import { Modal } from '../../components/common/Modal';
-import { LogIn, UserPlus, Key, UserCheck } from 'lucide-react';
+import { LogIn, UserPlus, Shield, Store, ShoppingBag } from 'lucide-react';
 
 export const LoginPage = () => {
   const [searchParams] = useSearchParams();
@@ -14,6 +14,7 @@ export const LoginPage = () => {
   const { loginWithGoogle, loginWithEmail, registerWithEmail, resetPassword, currentUser, userProfile } = useAuth();
   const [isRegister, setIsRegister] = useState(initialMode === 'register');
   const [loading, setLoading] = useState(false);
+  const [demoLoadingRole, setDemoLoadingRole] = useState(null);
 
   // Form Fields
   const [emailOrUsername, setEmailOrUsername] = useState('');
@@ -123,6 +124,24 @@ export const LoginPage = () => {
       toast.error('Failed to send reset email: ' + err.message);
     } finally {
       setResetLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async (role) => {
+    const account = DEMO_ACCOUNTS[role];
+    if (!account) return;
+    try {
+      setLoading(true);
+      setDemoLoadingRole(role);
+      const { profile } = await loginWithEmail(account.email, account.password);
+      toast.success(`Signed in as Demo ${account.label}!`);
+      handleRedirectAfterAuth(profile);
+    } catch (err) {
+      console.error('Demo Login Error:', err);
+      toast.error(err.message || `Failed to sign in as Demo ${account.label}.`);
+    } finally {
+      setLoading(false);
+      setDemoLoadingRole(null);
     }
   };
 
@@ -270,7 +289,7 @@ export const LoginPage = () => {
             label={isRegister ? "Email Address" : "Email or Username"}
             value={emailOrUsername}
             onChange={(e) => setEmailOrUsername(e.target.value)}
-            placeholder={isRegister ? "user@example.com" : "seller, admin, or email@example.com"}
+            placeholder={isRegister ? "user@example.com" : "admin, seller, buyer, or email@example.com"}
             required
           />
 
@@ -342,6 +361,63 @@ export const LoginPage = () => {
         </div>
 
 
+
+        {/* Quick Demo Access */}
+        <div
+          style={{
+            marginTop: '20px',
+            padding: '14px',
+            backgroundColor: '#F8FAFC',
+            border: '1px solid #E2E5E9',
+            borderRadius: '6px'
+          }}
+        >
+          <div style={{ fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '10px', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            Quick Demo Login
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+            {[
+              { role: 'admin', icon: Shield, color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
+              { role: 'seller', icon: Store, color: '#0369A1', bg: '#F0F9FF', border: '#BAE6FD' },
+              { role: 'buyer', icon: ShoppingBag, color: '#15803D', bg: '#F0FDF4', border: '#BBF7D0' }
+            ].map(({ role, icon: Icon, color, bg, border }) => {
+              const account = DEMO_ACCOUNTS[role];
+              const isRoleLoading = demoLoadingRole === role;
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => handleDemoLogin(role)}
+                  disabled={loading}
+                  title={`Sign in as ${account.email} (${account.password})`}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                    padding: '10px 6px',
+                    borderRadius: '6px',
+                    border: `1px solid ${border}`,
+                    backgroundColor: bg,
+                    color,
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    cursor: loading ? 'not-allowed' : 'pointer',
+                    opacity: loading && !isRoleLoading ? 0.65 : 1,
+                    transition: 'transform 0.1s ease, opacity 0.15s ease'
+                  }}
+                >
+                  <Icon size={16} />
+                  <span>{isRoleLoading ? 'Signing in...' : account.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ marginTop: '10px', fontSize: '11px', color: '#64748B', textAlign: 'center', lineHeight: 1.45 }}>
+            Usernames: <strong>admin</strong>, <strong>seller</strong>, <strong>buyer</strong> &bull; Password: <strong>password123</strong>
+          </div>
+        </div>
 
         <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '11.5px', color: '#9AA5B1' }}>
           By continuing, you agree to our{' '}
