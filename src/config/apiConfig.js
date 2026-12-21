@@ -5,7 +5,7 @@
 export const API_BASE_URL =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || 
   (typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL) || 
-  'https://minor-project-rf8c.onrender.com';
+  'https://minor-project-ou7t.onrender.com';
 
 /**
  * Robust fetch wrapper for all backend API calls.

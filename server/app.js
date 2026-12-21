@@ -21,7 +21,7 @@ const extraCorsOrigins = (process.env.CORS_ORIGINS || '')
 
 // Explicit CORS configuration for Vercel/Render frontend ↔ Render backend communication
 const ALLOWED_ORIGINS = [
-  'https://minor-project-rf8c.onrender.com',  // Default Render deployment
+  'https://minor-project-ou7t.onrender.com',  // Default Render deployment
   ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL] : []),
   ...extraCorsOrigins,
   /^https:\/\/.*\.onrender\.com$/,            // Any Render deployment
