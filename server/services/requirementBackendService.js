@@ -8,7 +8,7 @@ import {
   where, 
   serverTimestamp 
 } from 'firebase/firestore';
-import { db } from '../../src/firebase/config.js';
+import { db } from '../config/firebase.js';
 
 export const requirementBackendService = {
   /**
